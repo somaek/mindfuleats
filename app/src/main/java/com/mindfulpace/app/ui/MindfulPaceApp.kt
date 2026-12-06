@@ -318,6 +318,7 @@ fun MindfulPaceApp(
                         onHourlyHungerNotificationsChange = settingsViewModel::setHourlyHungerNotifications,
                         onHydrationPaceNotificationsChange = settingsViewModel::setHydrationPaceNotifications,
                         onTimerChimeChange = settingsViewModel::setTimerChimeEnabled,
+                        onTestChimeClick = settingsViewModel::testChime,
                         onHapticFeedbackChange = settingsViewModel::setHapticFeedbackEnabled,
                         onThemeModeChange = settingsViewModel::setThemeMode,
                         onExportBackupClick = {

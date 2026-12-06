@@ -104,6 +104,13 @@ class SettingsViewModel(
         }
     }
 
+    fun testChime() {
+        com.mindfulpace.app.timer.SynthesizedBellPlayer.playSingingBowlChime(
+            context = appContext,
+            isCompletion = false
+        )
+    }
+
     fun setHapticFeedbackEnabled(enabled: Boolean) {
         updateAndReschedule(reschedule = false) {
             it.copy(hapticFeedbackEnabled = enabled)

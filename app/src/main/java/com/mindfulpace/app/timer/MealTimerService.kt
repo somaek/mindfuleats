@@ -318,13 +318,20 @@ class MealTimerService : Service() {
 
     private fun triggerPhaseTransitionFeedback(isCompletion: Boolean) {
         val mutedInSession = controller.state.value.isChimeMuted
-        serviceScope.launch {
-            val settings = repository.getSettings()
+        val appCtx = applicationContext
+        val repo = repository
+        // Use an independent scope so calling stopSelf() at meal completion
+        // never cancels reading settings or playing the completion chime.
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            val settings = repo.getSettings()
             if (settings.timerChimeEnabled && !mutedInSession) {
-                SynthesizedBellPlayer.playSingingBowlChime(isCompletion = isCompletion)
+                SynthesizedBellPlayer.playSingingBowlChime(
+                    context = appCtx,
+                    isCompletion = isCompletion
+                )
             }
             if (settings.hapticFeedbackEnabled) {
-                SynthesizedBellPlayer.playGentleHaptic(applicationContext)
+                SynthesizedBellPlayer.playGentleHaptic(appCtx)
             }
         }
     }

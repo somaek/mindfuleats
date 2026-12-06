@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Remove
@@ -61,6 +62,7 @@ fun SettingsScreen(
     onHourlyHungerNotificationsChange: (Boolean) -> Unit,
     onHydrationPaceNotificationsChange: (Boolean) -> Unit,
     onTimerChimeChange: (Boolean) -> Unit,
+    onTestChimeClick: () -> Unit,
     onHapticFeedbackChange: (Boolean) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onExportBackupClick: () -> Unit,
@@ -230,10 +232,28 @@ fun SettingsScreen(
 
                     ToggleSettingRow(
                         title = "Timer chime sound",
-                        subtitle = "Soft synthesized singing-bowl bell between phases",
+                        subtitle = "Soft synthesized singing-bowl bell between phases (uses Media volume)",
                         checked = settings.timerChimeEnabled,
                         onCheckedChange = onTimerChimeChange
                     )
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    OutlinedButton(
+                        onClick = onTestChimeClick,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp),
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.NotificationsActive,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Preview Chime")
+                    }
 
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 8.dp),
