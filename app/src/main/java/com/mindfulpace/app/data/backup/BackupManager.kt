@@ -46,6 +46,7 @@ class BackupManager(
                 hourlyHungerNotifications = settings.hourlyHungerNotifications,
                 hydrationPaceNotifications = settings.hydrationPaceNotifications,
                 timerChimeEnabled = settings.timerChimeEnabled,
+                timerSoundUri = settings.timerSoundUri,
                 hapticFeedbackEnabled = settings.hapticFeedbackEnabled,
                 themeMode = settings.themeMode.name
             ),
@@ -183,6 +184,7 @@ class BackupManager(
                     hourlyHungerNotifications = importedSettings.hourlyHungerNotifications,
                     hydrationPaceNotifications = importedSettings.hydrationPaceNotifications,
                     timerChimeEnabled = importedSettings.timerChimeEnabled,
+                    timerSoundUri = importedSettings.timerSoundUri,
                     hapticFeedbackEnabled = importedSettings.hapticFeedbackEnabled,
                     themeMode = ThemeMode.fromName(importedSettings.themeMode)
                 )

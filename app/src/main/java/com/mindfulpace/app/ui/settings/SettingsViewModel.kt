@@ -9,15 +9,21 @@ import com.mindfulpace.app.data.repository.MindfulPaceRepository
 import com.mindfulpace.app.domain.model.ThemeMode
 import com.mindfulpace.app.domain.model.UserSettings
 import com.mindfulpace.app.notifications.ReminderScheduler
+import com.mindfulpace.app.timer.TimerSoundPlayer
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class SettingsUiState(
     val settings: UserSettings = UserSettings(),
+    val timerSoundLabel: String = TimerSoundPlayer.BUILT_IN_SOUND_LABEL,
     val isBackupBusy: Boolean = false,
     val statusMessage: String? = null
 )
@@ -30,13 +36,24 @@ class SettingsViewModel(
     private val isBackupBusyFlow = MutableStateFlow(false)
     private val statusMessageFlow = MutableStateFlow<String?>(null)
 
+    private val timerSoundLabelFlow = repository.settingsFlow
+        .map { it.timerSoundUri }
+        .distinctUntilChanged()
+        .map { uri ->
+            withContext(Dispatchers.IO) {
+                TimerSoundPlayer.resolveSoundTitle(appContext, uri)
+            }
+        }
+
     val uiState: StateFlow<SettingsUiState> = combine(
         repository.settingsFlow,
+        timerSoundLabelFlow,
         isBackupBusyFlow,
         statusMessageFlow
-    ) { settings, busy, message ->
+    ) { settings, soundLabel, busy, message ->
         SettingsUiState(
             settings = settings,
+            timerSoundLabel = soundLabel,
             isBackupBusy = busy,
             statusMessage = message
         )
@@ -105,10 +122,44 @@ class SettingsViewModel(
     }
 
     fun testChime() {
-        com.mindfulpace.app.timer.SynthesizedBellPlayer.playSingingBowlChime(
-            context = appContext,
-            isCompletion = false
-        )
+        viewModelScope.launch {
+            val soundUri = repository.getSettings().timerSoundUri
+            TimerSoundPlayer.playTimerSound(
+                context = appContext,
+                soundUriString = soundUri,
+                isCompletion = false
+            )
+        }
+    }
+
+    fun setTimerSoundUri(uriString: String?) {
+        val sanitized = uriString?.takeIf { it.isNotBlank() }
+        updateAndReschedule(reschedule = false) {
+            it.copy(
+                timerSoundUri = sanitized,
+                timerChimeEnabled = if (sanitized != null) true else it.timerChimeEnabled
+            )
+        }
+    }
+
+    fun resetTimerSoundToBuiltIn() {
+        stopPreviewSound()
+        updateAndReschedule(reschedule = false) {
+            it.copy(timerSoundUri = null)
+        }
+    }
+
+    fun notifySoundPickerUnavailable() {
+        statusMessageFlow.value = "No system notification sound picker is available on this device"
+    }
+
+    fun stopPreviewSound() {
+        TimerSoundPlayer.stopAll()
+    }
+
+    override fun onCleared() {
+        TimerSoundPlayer.stopAll()
+        super.onCleared()
     }
 
     fun setHapticFeedbackEnabled(enabled: Boolean) {

@@ -34,6 +34,10 @@ object SynthesizedBellPlayer {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var activePlaybackJob: Job? = null
 
+    fun stop() {
+        activePlaybackJob?.cancel()
+    }
+
     fun playSingingBowlChime(
         context: Context? = null,
         isCompletion: Boolean = false
@@ -42,10 +46,10 @@ object SynthesizedBellPlayer {
         activePlaybackJob = scope.launch {
             val audioManager = context?.applicationContext
                 ?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-            val audioAttributes = AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_MEDIA)
-                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                .build()
+            val audioAttributes = TimerSoundPlayer.selectPlaybackAudioAttributes(
+                context = context,
+                preferNotificationStream = false
+            )
 
             val focusRequest = audioManager?.let {
                 AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)

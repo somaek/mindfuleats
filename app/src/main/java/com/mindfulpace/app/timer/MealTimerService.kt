@@ -256,6 +256,7 @@ class MealTimerService : Service() {
 
     private fun handleReset() {
         tickerJob?.cancel()
+        TimerSoundPlayer.stopAll()
         stopForegroundCompat()
         stopSelf()
     }
@@ -325,8 +326,9 @@ class MealTimerService : Service() {
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             val settings = repo.getSettings()
             if (settings.timerChimeEnabled && !mutedInSession) {
-                SynthesizedBellPlayer.playSingingBowlChime(
+                TimerSoundPlayer.playTimerSound(
                     context = appCtx,
+                    soundUriString = settings.timerSoundUri,
                     isCompletion = isCompletion
                 )
             }

@@ -18,7 +18,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material.icons.rounded.Add
@@ -35,14 +37,17 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mindfulpace.app.domain.model.ThemeMode
 import com.mindfulpace.app.domain.model.formatHourLong
@@ -62,7 +67,10 @@ fun SettingsScreen(
     onHourlyHungerNotificationsChange: (Boolean) -> Unit,
     onHydrationPaceNotificationsChange: (Boolean) -> Unit,
     onTimerChimeChange: (Boolean) -> Unit,
+    onPickTimerSoundClick: () -> Unit,
+    onResetTimerSoundClick: () -> Unit,
     onTestChimeClick: () -> Unit,
+    onStopSoundPreview: () -> Unit,
     onHapticFeedbackChange: (Boolean) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onExportBackupClick: () -> Unit,
@@ -70,6 +78,10 @@ fun SettingsScreen(
     modifier: Modifier = Modifier
 ) {
     val settings = uiState.settings
+
+    DisposableEffect(Unit) {
+        onDispose { onStopSoundPreview() }
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -232,12 +244,62 @@ fun SettingsScreen(
 
                     ToggleSettingRow(
                         title = "Timer chime sound",
-                        subtitle = "Soft synthesized singing-bowl bell between phases (uses Media volume)",
+                        subtitle = "Gentle alert between 10-5-10 meal phases",
                         checked = settings.timerChimeEnabled,
                         onCheckedChange = onTimerChimeChange
                     )
 
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .clickable(onClick = onPickTimerSoundClick),
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.MusicNote,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Notification sound",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    text = uiState.timerSoundLabel,
+                                    style = MaterialTheme.typography.titleSmall.copy(
+                                        fontFamily = FontFamily.Serif,
+                                        fontWeight = FontWeight.Medium
+                                    ),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                contentDescription = "Choose notification sound",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     OutlinedButton(
                         onClick = onTestChimeClick,
@@ -252,7 +314,24 @@ fun SettingsScreen(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Preview Chime")
+                        Text("Preview Sound")
+                    }
+
+                    if (settings.timerSoundUri != null) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        TextButton(
+                            onClick = onResetTimerSoundClick,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp),
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Text(
+                                text = "Reset to Built-in Singing Bowl",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
 
                     HorizontalDivider(

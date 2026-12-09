@@ -24,6 +24,7 @@ data class BackupSettings(
     val hourlyHungerNotifications: Boolean,
     val hydrationPaceNotifications: Boolean,
     val timerChimeEnabled: Boolean,
+    val timerSoundUri: String? = null,
     val hapticFeedbackEnabled: Boolean,
     val themeMode: String
 )

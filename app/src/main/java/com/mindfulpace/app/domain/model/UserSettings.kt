@@ -21,6 +21,7 @@ data class UserSettings(
     val hourlyHungerNotifications: Boolean = true,
     val hydrationPaceNotifications: Boolean = true,
     val timerChimeEnabled: Boolean = true,
+    val timerSoundUri: String? = null,
     val hapticFeedbackEnabled: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.SYSTEM
 ) {

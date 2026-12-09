@@ -32,6 +32,7 @@ class SettingsDataStore(context: Context) {
         val HOURLY_HUNGER_NOTIFICATIONS = booleanPreferencesKey("hourly_hunger_notifications")
         val HYDRATION_PACE_NOTIFICATIONS = booleanPreferencesKey("hydration_pace_notifications")
         val TIMER_CHIME_ENABLED = booleanPreferencesKey("timer_chime_enabled")
+        val TIMER_SOUND_URI = stringPreferencesKey("timer_sound_uri")
         val HAPTIC_FEEDBACK_ENABLED = booleanPreferencesKey("haptic_feedback_enabled")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val LAST_WATER_NUDGE_EPOCH_MS = longPreferencesKey("last_water_nudge_epoch_ms")
@@ -49,6 +50,7 @@ class SettingsDataStore(context: Context) {
             hourlyHungerNotifications = prefs[Keys.HOURLY_HUNGER_NOTIFICATIONS] ?: true,
             hydrationPaceNotifications = prefs[Keys.HYDRATION_PACE_NOTIFICATIONS] ?: true,
             timerChimeEnabled = prefs[Keys.TIMER_CHIME_ENABLED] ?: true,
+            timerSoundUri = prefs[Keys.TIMER_SOUND_URI]?.takeIf { it.isNotBlank() },
             hapticFeedbackEnabled = prefs[Keys.HAPTIC_FEEDBACK_ENABLED] ?: true,
             themeMode = ThemeMode.fromName(prefs[Keys.THEME_MODE])
         )
@@ -72,6 +74,7 @@ class SettingsDataStore(context: Context) {
                 hourlyHungerNotifications = prefs[Keys.HOURLY_HUNGER_NOTIFICATIONS] ?: true,
                 hydrationPaceNotifications = prefs[Keys.HYDRATION_PACE_NOTIFICATIONS] ?: true,
                 timerChimeEnabled = prefs[Keys.TIMER_CHIME_ENABLED] ?: true,
+                timerSoundUri = prefs[Keys.TIMER_SOUND_URI]?.takeIf { it.isNotBlank() },
                 hapticFeedbackEnabled = prefs[Keys.HAPTIC_FEEDBACK_ENABLED] ?: true,
                 themeMode = ThemeMode.fromName(prefs[Keys.THEME_MODE])
             )
@@ -87,6 +90,12 @@ class SettingsDataStore(context: Context) {
             prefs[Keys.HOURLY_HUNGER_NOTIFICATIONS] = updated.hourlyHungerNotifications
             prefs[Keys.HYDRATION_PACE_NOTIFICATIONS] = updated.hydrationPaceNotifications
             prefs[Keys.TIMER_CHIME_ENABLED] = updated.timerChimeEnabled
+            val sanitizedUri = updated.timerSoundUri?.takeIf { it.isNotBlank() }
+            if (sanitizedUri == null) {
+                prefs.remove(Keys.TIMER_SOUND_URI)
+            } else {
+                prefs[Keys.TIMER_SOUND_URI] = sanitizedUri
+            }
             prefs[Keys.HAPTIC_FEEDBACK_ENABLED] = updated.hapticFeedbackEnabled
             prefs[Keys.THEME_MODE] = updated.themeMode.name
         }

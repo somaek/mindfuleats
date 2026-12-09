@@ -1,6 +1,10 @@
 package com.mindfulpace.app.ui
 
 import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -132,6 +136,23 @@ fun MindfulPaceApp(
     ) { uri ->
         if (uri != null) {
             settingsViewModel.importBackup(uri)
+        }
+    }
+
+    val timerSoundPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val data = result.data
+            val pickedUri: Uri? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+            }
+            if (pickedUri != null) {
+                settingsViewModel.setTimerSoundUri(pickedUri.toString())
+            }
         }
     }
 
@@ -318,7 +339,33 @@ fun MindfulPaceApp(
                         onHourlyHungerNotificationsChange = settingsViewModel::setHourlyHungerNotifications,
                         onHydrationPaceNotificationsChange = settingsViewModel::setHydrationPaceNotifications,
                         onTimerChimeChange = settingsViewModel::setTimerChimeEnabled,
+                        onPickTimerSoundClick = {
+                            settingsViewModel.stopPreviewSound()
+                            val defaultUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                            val existingUri = settingsUiState.settings.timerSoundUri
+                                ?.let { runCatching { Uri.parse(it) }.getOrNull() }
+                                ?: defaultUri
+                            val pickerIntent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+                                putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_NOTIFICATION)
+                                putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Meal Timer Notification Sound")
+                                putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                                putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                                if (defaultUri != null) {
+                                    putExtra(RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI, defaultUri)
+                                }
+                                if (existingUri != null) {
+                                    putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, existingUri)
+                                }
+                            }
+                            runCatching {
+                                timerSoundPickerLauncher.launch(pickerIntent)
+                            }.onFailure {
+                                settingsViewModel.notifySoundPickerUnavailable()
+                            }
+                        },
+                        onResetTimerSoundClick = settingsViewModel::resetTimerSoundToBuiltIn,
                         onTestChimeClick = settingsViewModel::testChime,
+                        onStopSoundPreview = settingsViewModel::stopPreviewSound,
                         onHapticFeedbackChange = settingsViewModel::setHapticFeedbackEnabled,
                         onThemeModeChange = settingsViewModel::setThemeMode,
                         onExportBackupClick = {
